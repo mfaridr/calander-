@@ -1,0 +1,6 @@
+{
+  "name": "تقویم فارسی",
+  "description": "تقویم کامل هجری شمسی با تبدیل تاریخ میلادی و قمری، مناسبت‌های رسمی ایران، یادآور و ویجت صفحه اصلی",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
