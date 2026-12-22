@@ -124,4 +124,13 @@ class PersianCalendarRobolectricTest {
         eventRepo.deleteEventById(id)
         assertTrue(eventRepo.allEvents.first().isEmpty())
     }
+
+    @Test
+    fun navDestinations_areAllNonNullAndUnique() {
+        val items = com.example.ui.navigation.NavDestination.items
+        assertEquals(5, items.size)
+        val routes = items.map { it.route }
+        assertEquals(5, routes.toSet().size)
+        assertTrue(routes.all { it.isNotBlank() })
+    }
 }

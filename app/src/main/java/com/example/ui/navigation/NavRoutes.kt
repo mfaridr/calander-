@@ -14,54 +14,51 @@ import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.example.R
 
-sealed class NavDestination(
+enum class NavDestination(
     val route: String,
     val labelRes: Int,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector,
     val testTag: String
 ) {
-    data object Calendar : NavDestination(
+    Calendar(
         route = "calendar",
         labelRes = R.string.nav_calendar,
         selectedIcon = Icons.Filled.CalendarMonth,
         unselectedIcon = Icons.Outlined.CalendarMonth,
         testTag = "nav_tab_calendar"
-    )
-
-    data object Occasions : NavDestination(
+    ),
+    Occasions(
         route = "occasions",
         labelRes = R.string.nav_occasions,
         selectedIcon = Icons.Filled.Celebration,
         unselectedIcon = Icons.Outlined.Celebration,
         testTag = "nav_tab_occasions"
-    )
-
-    data object Notes : NavDestination(
+    ),
+    Notes(
         route = "notes",
         labelRes = R.string.nav_notes,
         selectedIcon = Icons.Filled.EditNote,
         unselectedIcon = Icons.Outlined.EditNote,
         testTag = "nav_tab_notes"
-    )
-
-    data object Converter : NavDestination(
+    ),
+    Converter(
         route = "converter",
         labelRes = R.string.nav_converter,
         selectedIcon = Icons.Filled.SwapHoriz,
         unselectedIcon = Icons.Outlined.SwapHoriz,
         testTag = "nav_tab_converter"
-    )
-
-    data object Settings : NavDestination(
+    ),
+    Settings(
         route = "settings",
         labelRes = R.string.nav_settings,
         selectedIcon = Icons.Filled.Settings,
         unselectedIcon = Icons.Outlined.Settings,
         testTag = "nav_tab_settings"
-    )
+    );
 
     companion object {
-        val items = listOf(Calendar, Occasions, Notes, Converter, Settings)
+        val items: List<NavDestination>
+            get() = entries
     }
 }
