@@ -213,7 +213,7 @@ fun SettingsScreen(
         item {
             SettingsCard(title = s.welfareSection) {
                 Image(
-                    painter = painterResource(id = R.drawable.img_twilight_perch_1797944562693),
+                    painter = painterResource(id = R.drawable.img_twilight_perch),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxWidth().height(110.dp).clip(RoundedCornerShape(14.dp))

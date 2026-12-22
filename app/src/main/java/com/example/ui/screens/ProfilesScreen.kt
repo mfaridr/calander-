@@ -142,7 +142,7 @@ fun ProfilesScreen(
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Image(
-                                    painter = painterResource(id = R.drawable.img_songbird_emblem_1797944561969),
+                                    painter = painterResource(id = R.drawable.img_songbird_emblem),
                                     contentDescription = profile.name,
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.size(54.dp).clip(CircleShape)

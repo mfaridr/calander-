@@ -121,7 +121,7 @@ fun StudioScreen(
                         .clip(RoundedCornerShape(22.dp))
                 ) {
                     Image(
-                        painter = painterResource(id = R.drawable.img_studio_waveform_1797944562341),
+                        painter = painterResource(id = R.drawable.img_studio_waveform),
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()

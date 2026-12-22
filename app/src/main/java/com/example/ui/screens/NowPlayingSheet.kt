@@ -89,9 +89,9 @@ fun NowPlayingSheet(
                 Image(
                     painter = painterResource(
                         id = if (state.phase is PlaybackPhase.Silence) {
-                            R.drawable.img_twilight_perch_1797944562693
+                            R.drawable.img_twilight_perch
                         } else {
-                            R.drawable.img_studio_waveform_1797944562341
+                            R.drawable.img_studio_waveform
                         }
                     ),
                     contentDescription = null,

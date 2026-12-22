@@ -125,7 +125,7 @@ fun DashboardScreen(
                     .clip(RoundedCornerShape(24.dp))
             ) {
                 Image(
-                    painter = painterResource(id = R.drawable.img_hero_dawn_forest_1797944560423),
+                    painter = painterResource(id = R.drawable.img_hero_dawn_forest),
                     contentDescription = s.appName,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
@@ -435,7 +435,7 @@ fun DashboardScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Image(
-                                    painter = painterResource(id = R.drawable.img_songbird_emblem_1797944561969),
+                                    painter = painterResource(id = R.drawable.img_songbird_emblem),
                                     contentDescription = profile.name,
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.size(36.dp).clip(CircleShape)
