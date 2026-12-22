@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">استودیو آواز پرنده</string>
+
+    <string name="notification_playback_channel_name">پخش فعال</string>
+    <string name="notification_playback_channel_desc">کنترل‌های پخش برای توالی‌های آواز پرنده</string>
+    <string name="notification_schedule_channel_name">جلسات زمان‌بندی‌شده</string>
+    <string name="notification_schedule_channel_desc">اعلان هنگام شروع، پایان یا رد شدن جلسات خودکار</string>
+
+    <string name="notif_playing_default">در حال پخش توالی</string>
+    <string name="notif_silence_interval">فاصله سکوت</string>
+    <string name="notif_action_play">پخش</string>
+    <string name="notif_action_pause">مکث</string>
+    <string name="notif_action_next">بعدی</string>
+    <string name="notif_action_prev">قبلی</string>
+    <string name="notif_action_stop">توقف</string>
+    <string name="notif_schedule_started_title">جلسه زمان‌بندی‌شده آغاز شد</string>
+    <string name="notif_schedule_stopped_title">جلسه زمان‌بندی‌شده پایان یافت</string>
+    <string name="notif_welfare_night_skipped">جلسه به دلیل ساعات سکوت شبانه اجرا نشد</string>
+    <string name="notif_welfare_limit_reached">پخش متوقف شد: سقف مجاز روزانه تکمیل شده است</string>
+</resources>

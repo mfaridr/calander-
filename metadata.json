@@ -1,6 +1,6 @@
 {
-  "name": "تقویم فارسی",
-  "description": "تقویم کامل هجری شمسی با تبدیل تاریخ میلادی و قمری، مناسبت‌های رسمی ایران، یادآور و ویجت صفحه اصلی",
+  "name": "Bird Song Studio",
+  "description": "Offline songbird audio library, sequence studio, scheduled training sessions, bird profiles, and welfare safeguards in English and Persian.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

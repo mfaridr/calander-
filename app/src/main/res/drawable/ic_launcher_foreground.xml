@@ -3,6 +3,6 @@
     <item
         android:width="66dp"
         android:height="66dp"
-        android:drawable="@drawable/persian_calendar_icon_1797922188289"
+        android:drawable="@drawable/bird_song_studio_icon_1797944561635"
         android:gravity="center" />
 </layer-list>

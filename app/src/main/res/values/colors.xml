@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="persian_teal">#FF0F5C6E</color>
-    <color name="persian_teal_dark">#FF093E4B</color>
-    <color name="persian_saffron">#FFC88A2B</color>
-    <color name="persian_crimson">#FFC62828</color>
-    <color name="persian_paper">#FFFAF8F3</color>
-    <color name="persian_ink">#FF1A2126</color>
+    <color name="forest_pine">#FF1F4E3D</color>
+    <color name="forest_pine_dark">#FF0F1714</color>
+    <color name="goldfinch_amber">#FFB87D2B</color>
+    <color name="slate_teal">#FF2F6670</color>
+    <color name="alabaster">#FFF7F5EE</color>
+    <color name="woodland_ink">#FF18221D</color>
+    <color name="terracotta_error">#FFB83B2E</color>
     <color name="white">#FFFFFFFF</color>
     <color name="black">#FF000000</color>
 </resources>

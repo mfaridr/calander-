@@ -1,36 +1,20 @@
 <resources>
-    <string name="app_name">تقویم فارسی</string>
+    <string name="app_name">Bird Song Studio</string>
 
-    <!-- Navigation -->
-    <string name="nav_calendar">تقویم</string>
-    <string name="nav_occasions">مناسبت‌ها</string>
-    <string name="nav_notes">یادداشت‌ها</string>
-    <string name="nav_converter">تبدیل تاریخ</string>
-    <string name="nav_settings">تنظیمات</string>
+    <string name="notification_playback_channel_name">Active Playback</string>
+    <string name="notification_playback_channel_desc">Media controls for ongoing bird song sequences</string>
+    <string name="notification_schedule_channel_name">Scheduled Sessions</string>
+    <string name="notification_schedule_channel_desc">Alerts when automated training sessions start, end, or are skipped</string>
 
-    <!-- Common -->
-    <string name="today">امروز</string>
-    <string name="copy">کپی</string>
-    <string name="share">اشتراک‌گذاری</string>
-    <string name="save">ذخیره</string>
-    <string name="cancel">انصراف</string>
-    <string name="delete">حذف</string>
-    <string name="edit">ویرایش</string>
-    <string name="close">بستن</string>
-    <string name="search">جستجو</string>
-    <string name="add">افزودن</string>
-    <string name="official_holiday">تعطیل رسمی</string>
-    <string name="copied_to_clipboard">تاریخ در حافظه کپی شد</string>
-
-    <!-- Reminders & Notifications -->
-    <string name="notification_channel_name">یادآورهای تقویم فارسی</string>
-    <string name="notification_channel_description">اعلان رویدادها، یادداشت‌ها و یادآورهای شخصی شما</string>
-    <string name="reminder_notification_title">یادآور رویداد</string>
-    <string name="permission_notification_rationale">برای دریافت اعلان یادآورهای شخصی، مجوز اعلان را فعال کنید.</string>
-    <string name="grant_permission">فعال‌سازی</string>
-
-    <!-- Widget -->
-    <string name="widget_title">تقویم فارسی (امروز)</string>
-    <string name="widget_description">نمایش تاریخ روز هجری شمسی، میلادی، قمری، ساعت دیجیتال و مناسبت امروز در صفحه اصلی</string>
-    <string name="widget_no_occasion">بدون مناسبت خاص</string>
+    <string name="notif_playing_default">Playing sequence</string>
+    <string name="notif_silence_interval">Silence interval</string>
+    <string name="notif_action_play">Play</string>
+    <string name="notif_action_pause">Pause</string>
+    <string name="notif_action_next">Next</string>
+    <string name="notif_action_prev">Previous</string>
+    <string name="notif_action_stop">Stop</string>
+    <string name="notif_schedule_started_title">Scheduled session started</string>
+    <string name="notif_schedule_stopped_title">Scheduled session completed</string>
+    <string name="notif_welfare_night_skipped">Session skipped due to night quiet hours</string>
+    <string name="notif_welfare_limit_reached">Playback stopped: daily welfare limit reached</string>
 </resources>

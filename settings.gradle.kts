@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "PersianCalendar"
+rootProject.name = "BirdSongStudio"
 
 include(":app")

@@ -1,15 +1,14 @@
 package com.example.ui.screens
 
-import android.content.Intent
+import android.net.Uri
 import android.os.Build
-import android.provider.Settings
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,405 +16,443 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Widgets
+import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import com.example.core.calendar.NumeralUtils
-import com.example.core.holidays.OccasionsBundle
-import com.example.data.settings.AppColorTheme
-import com.example.data.settings.AppFontScale
-import com.example.data.settings.AppThemeMode
-import com.example.data.settings.CalendarSettings
-import com.example.data.settings.CalendarSystemType
-import com.example.data.settings.FirstDayOfWeek
-import com.example.notifications.ReminderScheduler
-import com.example.ui.theme.themePreviewSwatch
+import com.example.R
+import com.example.backup.BackupResult
+import com.example.backup.BackupSummary
+import com.example.data.model.AppLanguage
+import com.example.data.model.AppSettings
+import com.example.data.model.BackupMode
+import com.example.data.model.ThemeMode
+import com.example.localization.LocalAppStrings
+import com.example.ui.components.ConfirmDialog
+import com.example.ui.components.SimpleTimePickerDialog
+import com.example.utils.Formatters
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
-    settings: CalendarSettings,
-    occasionsBundle: OccasionsBundle,
-    onSetDefaultCalendar: (CalendarSystemType) -> Unit,
-    onSetUsePersianNumerals: (Boolean) -> Unit,
-    onSetShowGregorian: (Boolean) -> Unit,
-    onSetShowIslamic: (Boolean) -> Unit,
-    onSetShowHolidays: (Boolean) -> Unit,
-    onSetHijriOffset: (Int) -> Unit,
-    onSetFirstDayOfWeek: (FirstDayOfWeek) -> Unit,
-    onSetThemeMode: (AppThemeMode) -> Unit,
-    onSetColorTheme: (AppColorTheme) -> Unit,
-    onSetFontScale: (AppFontScale) -> Unit,
-    onSetNotificationsEnabled: (Boolean) -> Unit,
+    settings: AppSettings,
+    audioCount: Int,
+    sequenceCount: Int,
+    profileCount: Int,
+    scheduleCount: Int,
+    historyCount: Int,
+    onLanguageChange: (AppLanguage) -> Unit,
+    onThemeChange: (ThemeMode) -> Unit,
+    onUpdateSettings: ((AppSettings) -> AppSettings) -> Unit,
     onRequestNotificationPermission: () -> Unit,
-    onRefreshWidget: () -> Unit,
-    modifier: Modifier = Modifier
+    onExportBackup: (Uri, BackupMode, (BackupResult) -> Unit) -> Unit,
+    onInspectBackup: (Uri, (BackupSummary?) -> Unit) -> Unit,
+    onRestoreBackup: (Uri, Boolean, (BackupResult) -> Unit) -> Unit,
+    onClearHistory: () -> Unit,
+    onShowMessage: (String) -> Unit
 ) {
-    val context = LocalContext.current
-    val useFa = settings.usePersianNumerals
-    val exactAlarmAllowed = ReminderScheduler.canScheduleExactAlarms(context)
+    val s = LocalAppStrings.current
+    var pendingExportMode by remember { mutableStateOf(BackupMode.METADATA_ONLY) }
+    var pendingRestoreUri by remember { mutableStateOf<Uri?>(null) }
+    var pendingRestoreSummary by remember { mutableStateOf<BackupSummary?>(null) }
+    var showClearHistoryConfirm by remember { mutableStateOf(false) }
+    var showNightStartPicker by remember { mutableStateOf(false) }
+    var showNightEndPicker by remember { mutableStateOf(false) }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/zip")
+    ) { uri ->
+        if (uri != null) {
+            onExportBackup(uri, pendingExportMode) { result ->
+                when (result) {
+                    is BackupResult.ExportSuccess -> onShowMessage(s.backupSuccessExport(result.includedAudioFiles))
+                    is BackupResult.Failure -> onShowMessage(result.reason)
+                    else -> Unit
+                }
+            }
+        }
+    }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            onInspectBackup(uri) { summary ->
+                if (summary != null) {
+                    pendingRestoreUri = uri
+                    pendingRestoreSummary = summary
+                } else {
+                    onShowMessage(s.backupInvalidError)
+                }
+            }
+        }
+    }
 
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        // Language & Theme
         item {
-            Text(
-                text = "تنظیمات تقویم فارسی",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = "شخصی‌سازی ظاهر، نمایش تاریخ‌ها، فونت و یادآورها",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            SettingsCard(title = "${s.languageLabel} & ${s.themeLabel}") {
+                Text(s.languageLabel, style = MaterialTheme.typography.labelLarge)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = settings.language == AppLanguage.ENGLISH,
+                        onClick = { onLanguageChange(AppLanguage.ENGLISH) },
+                        label = { Text("English") },
+                        modifier = Modifier.testTag("lang_en_chip")
+                    )
+                    FilterChip(
+                        selected = settings.language == AppLanguage.PERSIAN,
+                        onClick = { onLanguageChange(AppLanguage.PERSIAN) },
+                        label = { Text("فارسی (Persian)") },
+                        modifier = Modifier.testTag("lang_fa_chip")
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(s.themeLabel, style = MaterialTheme.typography.labelLarge)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = settings.themeMode == ThemeMode.LIGHT, onClick = { onThemeChange(ThemeMode.LIGHT) }, label = { Text(s.themeLight) })
+                    FilterChip(selected = settings.themeMode == ThemeMode.DARK, onClick = { onThemeChange(ThemeMode.DARK) }, label = { Text(s.themeDark) })
+                    FilterChip(selected = settings.themeMode == ThemeMode.SYSTEM, onClick = { onThemeChange(ThemeMode.SYSTEM) }, label = { Text(s.themeSystem) })
+                }
+            }
         }
 
-        // Appearance & Theme
+        // Default Playback Parameters
         item {
-            SettingsSectionCard(title = "ظاهر و تم برنامه") {
-                Text("حالت روشنایی", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    AppThemeMode.entries.forEach { mode ->
-                        FilterChip(
-                            selected = settings.themeMode == mode,
-                            onClick = { onSetThemeMode(mode) },
-                            label = { Text(mode.labelFa) },
-                            modifier = Modifier.testTag("theme_mode_${mode.key}")
-                        )
+            SettingsCard(title = s.defaultsSection) {
+                Text("${s.volumeLabel}: ${(settings.defaultVolume * 100).toInt()}%")
+                Slider(
+                    value = settings.defaultVolume,
+                    onValueChange = { v -> onUpdateSettings { it.copy(defaultVolume = v) } },
+                    valueRange = 0.05f..1f
+                )
+                Text("${s.speedLabel}: ${Formatters.formatSpeed(settings.defaultSpeed)}")
+                Slider(
+                    value = settings.defaultSpeed,
+                    onValueChange = { v -> onUpdateSettings { it.copy(defaultSpeed = v) } },
+                    valueRange = 0.5f..1.5f
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(s.preservePitch, modifier = Modifier.weight(1f))
+                    Switch(
+                        checked = settings.defaultPreservePitch,
+                        onCheckedChange = { c -> onUpdateSettings { it.copy(defaultPreservePitch = c) } }
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = settings.defaultRepeatCount.toString(),
+                        onValueChange = { t -> t.toIntOrNull()?.let { n -> onUpdateSettings { it.copy(defaultRepeatCount = n.coerceIn(1, 50)) } } },
+                        label = { Text(s.repeatTimesLabel) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = (settings.defaultSilenceMs / 1000L).toString(),
+                        onValueChange = { t -> t.toLongOrNull()?.let { n -> onUpdateSettings { it.copy(defaultSilenceMs = n.coerceIn(0L, 600L) * 1000L) } } },
+                        label = { Text(s.customSilenceSeconds) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = settings.defaultFadeInMs.toString(),
+                        onValueChange = { t -> t.toLongOrNull()?.let { n -> onUpdateSettings { it.copy(defaultFadeInMs = n.coerceIn(0L, 10_000L)) } } },
+                        label = { Text(s.fadeInMsLabel) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = settings.defaultFadeOutMs.toString(),
+                        onValueChange = { t -> t.toLongOrNull()?.let { n -> onUpdateSettings { it.copy(defaultFadeOutMs = n.coerceIn(0L, 10_000L)) } } },
+                        label = { Text(s.fadeOutMsLabel) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
+
+        // Animal Welfare Safeguards
+        item {
+            SettingsCard(title = s.welfareSection) {
+                Image(
+                    painter = painterResource(id = R.drawable.img_twilight_perch_1797944562693),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxWidth().height(110.dp).clip(RoundedCornerShape(14.dp))
+                )
+                Text(s.welfareBody, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = settings.maxSessionDurationMinutes.toString(),
+                        onValueChange = { t -> t.toIntOrNull()?.let { n -> onUpdateSettings { it.copy(maxSessionDurationMinutes = n.coerceIn(5, 480)) } } },
+                        label = { Text(s.maxSessionDurationLabel) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = settings.dailyPlaybackLimitMinutes.toString(),
+                        onValueChange = { t -> t.toIntOrNull()?.let { n -> onUpdateSettings { it.copy(dailyPlaybackLimitMinutes = n.coerceIn(10, 720)) } } },
+                        label = { Text(s.dailyPlaybackLimitLabel) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                Text("${s.highVolumeThresholdLabel}: ${(settings.highVolumeWarningThreshold * 100).toInt()}%")
+                Slider(
+                    value = settings.highVolumeWarningThreshold,
+                    onValueChange = { v -> onUpdateSettings { it.copy(highVolumeWarningThreshold = v) } },
+                    valueRange = 0.3f..1f
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(s.nightRestrictionLabel, modifier = Modifier.weight(1f))
+                    Switch(
+                        checked = settings.nightRestrictionEnabled,
+                        onCheckedChange = { c -> onUpdateSettings { it.copy(nightRestrictionEnabled = c) } }
+                    )
+                }
+                if (settings.nightRestrictionEnabled) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { showNightStartPicker = true }, modifier = Modifier.weight(1f)) {
+                            Text("${s.nightStartHourLabel}: ${Formatters.formatTime(settings.nightStartHour, 0)}")
+                        }
+                        OutlinedButton(onClick = { showNightEndPicker = true }, modifier = Modifier.weight(1f)) {
+                            Text("${s.nightEndHourLabel}: ${Formatters.formatTime(settings.nightEndHour, 0)}")
+                        }
                     }
                 }
+            }
+        }
 
-                Spacer(modifier = Modifier.height(6.dp))
-                Text("پالت رنگی", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+        // Notifications
+        item {
+            SettingsCard(title = s.notificationsSection) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(s.enableNotifications, modifier = Modifier.weight(1f))
+                    Switch(
+                        checked = settings.notificationsEnabled,
+                        onCheckedChange = { c -> onUpdateSettings { it.copy(notificationsEnabled = c) } }
+                    )
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(s.notifyOnScheduleStart, modifier = Modifier.weight(1f))
+                    Switch(
+                        checked = settings.notifyOnScheduleStart,
+                        onCheckedChange = { c -> onUpdateSettings { it.copy(notifyOnScheduleStart = c) } }
+                    )
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    OutlinedButton(onClick = onRequestNotificationPermission) {
+                        Icon(Icons.Default.Notifications, contentDescription = null)
+                        Spacer(Modifier.width(6.dp))
+                        Text(s.notificationPermissionButton)
+                    }
+                }
+            }
+        }
+
+        // Backup & Restore
+        item {
+            SettingsCard(title = s.backupSection) {
+                Button(
+                    onClick = {
+                        pendingExportMode = BackupMode.METADATA_ONLY
+                        exportLauncher.launch("bird_song_studio_metadata.zip")
+                    },
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    AppColorTheme.entries.forEach { palette ->
-                        val selected = settings.colorTheme == palette
-                        val swatch = themePreviewSwatch(palette)
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable { onSetColorTheme(palette) }
-                                .padding(6.dp)
-                                .testTag("color_theme_${palette.key}")
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(44.dp)
-                                    .clip(CircleShape)
-                                    .background(swatch)
-                                    .border(
-                                        width = if (selected) 3.dp else 0.dp,
-                                        color = if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
-                                        shape = CircleShape
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                if (selected) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Check,
-                                        contentDescription = "انتخاب شده",
-                                        tint = Color.White
-                                    )
+                    Icon(Icons.Default.CloudUpload, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(s.exportMetadataBackup)
+                }
+                OutlinedButton(
+                    onClick = {
+                        pendingExportMode = BackupMode.COMPLETE_WITH_AUDIO
+                        exportLauncher.launch("bird_song_studio_complete.zip")
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Default.CloudUpload, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(s.exportCompleteBackup)
+                }
+                OutlinedButton(
+                    onClick = { importLauncher.launch(arrayOf("application/zip", "application/octet-stream")) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Default.CloudDownload, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(s.importBackup)
+                }
+            }
+        }
+
+        // Storage & History
+        item {
+            SettingsCard(title = s.storageSection) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Default.Storage, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Text("${s.navLibrary}: $audioCount • ${s.navStudio}: $sequenceCount • ${s.navProfiles}: $profileCount • ${s.navScheduler}: $scheduleCount • ${s.navHistory}: $historyCount", style = MaterialTheme.typography.bodySmall)
+                }
+                OutlinedButton(onClick = { showClearHistoryConfirm = true }) {
+                    Icon(Icons.Default.DeleteSweep, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                    Spacer(Modifier.width(6.dp))
+                    Text(s.clearHistory, color = MaterialTheme.colorScheme.error)
+                }
+            }
+        }
+
+        // About
+        item {
+            SettingsCard(title = s.aboutSection) {
+                Text("${s.appName} — ${s.appVersionLabel}", style = MaterialTheme.typography.titleSmall)
+                HorizontalDivider()
+                Text(s.offlineNotice, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Spacer(Modifier.height(20.dp))
+        }
+    }
+
+    pendingRestoreSummary?.let { summary ->
+        val uri = pendingRestoreUri
+        AlertDialog(
+            onDismissRequest = { pendingRestoreSummary = null; pendingRestoreUri = null },
+            title = { Text(s.restoreConfirmTitle) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("${s.navLibrary}: ${summary.audioCount}")
+                    Text("${s.navStudio}: ${summary.sequenceCount}")
+                    Text("${s.navProfiles}: ${summary.profileCount}")
+                    Text("${s.navScheduler}: ${summary.scheduleCount}")
+                    Text("${s.navHistory}: ${summary.historyCount}")
+                    Spacer(Modifier.height(8.dp))
+                    Button(
+                        onClick = {
+                            if (uri != null) {
+                                onRestoreBackup(uri, false) { res ->
+                                    when (res) {
+                                        is BackupResult.ImportSuccess -> onShowMessage(s.backupSuccessImport(res.summary.sequenceCount, res.restoredAudioFiles))
+                                        is BackupResult.Failure -> onShowMessage(res.reason)
+                                        else -> Unit
+                                    }
                                 }
                             }
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = palette.labelFa,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(6.dp))
-                Text("اندازه فونت (وزیرمتن)", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    AppFontScale.entries.forEach { scale ->
-                        FilterChip(
-                            selected = settings.fontScale == scale,
-                            onClick = { onSetFontScale(scale) },
-                            label = { Text(scale.labelFa) },
-                            modifier = Modifier.testTag("font_scale_${scale.key}")
-                        )
-                    }
-                }
-            }
-        }
-
-        // Calendar Display
-        item {
-            SettingsSectionCard(title = "تنظیمات نمایش تقویم") {
-                Text("تقویم پیش‌فرض", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    CalendarSystemType.entries.forEach { sys ->
-                        FilterChip(
-                            selected = settings.defaultCalendar == sys,
-                            onClick = { onSetDefaultCalendar(sys) },
-                            label = { Text(sys.labelFa) }
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(4.dp))
-                Text("نخستین روز هفته", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    FirstDayOfWeek.entries.forEach { fd ->
-                        FilterChip(
-                            selected = settings.firstDayOfWeek == fd,
-                            onClick = { onSetFirstDayOfWeek(fd) },
-                            label = { Text(fd.labelFa) }
-                        )
-                    }
-                }
-
-                SettingsSwitchRow(
-                    title = "نمایش ارقام فارسی (۰۱۲۳۴۵۶۷۸۹)",
-                    subtitle = "در صورت خاموش بودن، ارقام انگلیسی نمایش داده می‌شوند",
-                    checked = settings.usePersianNumerals,
-                    onCheckedChange = onSetUsePersianNumerals,
-                    testTag = "setting_persian_numerals"
-                )
-                SettingsSwitchRow(
-                    title = "نمایش تاریخ میلادی در خانه‌های تقویم",
-                    checked = settings.showGregorianInCells,
-                    onCheckedChange = onSetShowGregorian,
-                    testTag = "setting_show_gregorian"
-                )
-                SettingsSwitchRow(
-                    title = "نمایش تاریخ هجری قمری در خانه‌های تقویم",
-                    checked = settings.showIslamicInCells,
-                    onCheckedChange = onSetShowIslamic,
-                    testTag = "setting_show_islamic"
-                )
-                SettingsSwitchRow(
-                    title = "نمایش تعطیلات رسمی و مناسبت‌ها",
-                    subtitle = "نمایش روزهای تعطیل رسمی ایران با رنگ قرمز",
-                    checked = settings.showHolidays,
-                    onCheckedChange = onSetShowHolidays,
-                    testTag = "setting_show_holidays"
-                )
-
-                // Lunar offset control
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("تنظیم رؤیت هلال (قمری)", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                        Text(
-                            text = "اختلاف روز تقویم قمری برای تطابق با اعلان رسمی",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(
-                            onClick = { onSetHijriOffset(settings.hijriOffsetDays - 1) },
-                            enabled = settings.hijriOffsetDays > -2
-                        ) {
-                            Text("−", style = MaterialTheme.typography.titleLarge)
-                        }
-                        Text(
-                            text = "${if (settings.hijriOffsetDays > 0) "+" else ""}${NumeralUtils.formatInt(settings.hijriOffsetDays, useFa)}",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 6.dp)
-                        )
-                        IconButton(
-                            onClick = { onSetHijriOffset(settings.hijriOffsetDays + 1) },
-                            enabled = settings.hijriOffsetDays < 2
-                        ) {
-                            Text("+", style = MaterialTheme.typography.titleLarge)
-                        }
-                    }
-                }
-            }
-        }
-
-        // Notifications & Exact Alarms
-        item {
-            SettingsSectionCard(title = "اعلان‌ها و یادآورهای دقیق") {
-                SettingsSwitchRow(
-                    title = "فعال بودن اعلان یادآورها",
-                    subtitle = "ارسال اعلان در زمان رویدادهای شخصی ثبت‌شده",
-                    checked = settings.notificationsEnabled,
-                    onCheckedChange = onSetNotificationsEnabled,
-                    testTag = "setting_notifications"
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        OutlinedButton(
-                            onClick = onRequestNotificationPermission,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(Icons.Outlined.NotificationsActive, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("مجوز اعلان", maxLines = 1)
-                        }
-                    }
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !exactAlarmAllowed) {
-                        OutlinedButton(
-                            onClick = {
-                                runCatching {
-                                    context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM))
+                            pendingRestoreSummary = null
+                            pendingRestoreUri = null
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(s.restoreMergeOption) }
+                    OutlinedButton(
+                        onClick = {
+                            if (uri != null) {
+                                onRestoreBackup(uri, true) { res ->
+                                    when (res) {
+                                        is BackupResult.ImportSuccess -> onShowMessage(s.backupSuccessImport(res.summary.sequenceCount, res.restoredAudioFiles))
+                                        is BackupResult.Failure -> onShowMessage(res.reason)
+                                        else -> Unit
+                                    }
                                 }
-                            },
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text("زنگ دقیق", maxLines = 1)
-                        }
-                    }
+                            }
+                            pendingRestoreSummary = null
+                            pendingRestoreUri = null
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(s.restoreReplaceOption, color = MaterialTheme.colorScheme.error) }
                 }
+            },
+            confirmButton = {
+                TextButton(onClick = { pendingRestoreSummary = null; pendingRestoreUri = null }) { Text(s.cancel) }
             }
-        }
+        )
+    }
 
-        // Widget & Database info
-        item {
-            SettingsSectionCard(title = "ویجت و پایگاه داده") {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Icon(Icons.Outlined.Widgets, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Column {
-                            Text("ویجت صفحه اصلی", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                            Text(
-                                text = "از منوی ویجت‌های گوشی، «تقویم فارسی» را به صفحه اصلی بیفزایید.",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                    IconButton(onClick = onRefreshWidget) {
-                        Icon(Icons.Outlined.Refresh, contentDescription = "به‌روزرسانی ویجت")
-                    }
-                }
+    if (showClearHistoryConfirm) {
+        ConfirmDialog(
+            title = s.clearHistory,
+            message = s.clearHistoryConfirm,
+            confirmLabel = s.delete,
+            cancelLabel = s.cancel,
+            isDestructive = true,
+            onConfirm = onClearHistory,
+            onDismiss = { showClearHistoryConfirm = false }
+        )
+    }
 
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = "نسخه پایگاه مناسبت‌ها: ${NumeralUtils.formatInt(occasionsBundle.version, useFa)} (${NumeralUtils.formatInt(occasionsBundle.occasions.size, useFa)} مناسبت) • آخرین به‌روزرسانی: ${occasionsBundle.lastUpdated}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
+    if (showNightStartPicker) {
+        SimpleTimePickerDialog(
+            title = s.nightStartHourLabel,
+            initialHour = settings.nightStartHour,
+            initialMinute = 0,
+            confirmLabel = s.ok,
+            cancelLabel = s.cancel,
+            onConfirm = { h, _ -> onUpdateSettings { it.copy(nightStartHour = h) } },
+            onDismiss = { showNightStartPicker = false }
+        )
+    }
 
-        item { Spacer(modifier = Modifier.height(20.dp)) }
+    if (showNightEndPicker) {
+        SimpleTimePickerDialog(
+            title = s.nightEndHourLabel,
+            initialHour = settings.nightEndHour,
+            initialMinute = 0,
+            confirmLabel = s.ok,
+            cancelLabel = s.cancel,
+            onConfirm = { h, _ -> onUpdateSettings { it.copy(nightEndHour = h) } },
+            onDismiss = { showNightEndPicker = false }
+        )
     }
 }
 
 @Composable
-private fun SettingsSectionCard(
-    title: String,
-    content: @Composable () -> Unit
-) {
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        tonalElevation = 1.dp,
-        modifier = Modifier.fillMaxWidth()
+private fun SettingsCard(title: String, content: @Composable () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        shape = RoundedCornerShape(20.dp)
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
+            modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
+            Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
             content()
         }
-    }
-}
-
-@Composable
-private fun SettingsSwitchRow(
-    title: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    subtitle: String? = null,
-    testTag: String? = null
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
-            Text(text = title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-            if (subtitle != null) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            modifier = if (testTag != null) Modifier.testTag(testTag) else Modifier
-        )
     }
 }
