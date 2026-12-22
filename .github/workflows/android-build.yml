@@ -34,6 +34,9 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
+      - name: Run unit and startup smoke tests
+        run: gradle --no-daemon :app:testDebugUnitTest
+
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
 
