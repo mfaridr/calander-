@@ -27,16 +27,21 @@ class PersianCalendarApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+
+        // Construct the services needed by the first screen immediately.
         database = AppDatabase.getInstance(this)
         eventRepository = EventRepository(database.personalEventDao())
         settingsRepository = SettingsRepository(this)
         occasionRepository = OccasionRepository(this)
 
-        ReminderScheduler.ensureNotificationChannel(this)
-        DailyCalendarWorker.enqueuePeriodic(this)
-
+        // Notifications, WorkManager scheduling and bundled-data loading are
+        // optional startup work. Run them off the main thread and isolate
+        // failures so a device-specific background-service issue cannot
+        // prevent the calendar UI from opening.
         appScope.launch {
-            occasionRepository.loadInitial()
+            runCatching { ReminderScheduler.ensureNotificationChannel(this@PersianCalendarApp) }
+            runCatching { DailyCalendarWorker.enqueuePeriodic(this@PersianCalendarApp) }
+            runCatching { occasionRepository.loadInitial() }
         }
     }
 }
