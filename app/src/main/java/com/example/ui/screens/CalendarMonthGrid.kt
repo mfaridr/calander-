@@ -107,7 +107,7 @@ fun CalendarMonthGrid(
                     ) {
                         Text(
                             text = label,
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = if (isFridayHeader) {
                                 extendedColors.holidayRed
@@ -120,10 +120,10 @@ fun CalendarMonthGrid(
                 }
             }
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
             // Weeks rows
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 monthCells.forEach { week ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -134,7 +134,7 @@ fun CalendarMonthGrid(
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .aspectRatio(0.92f)
+                                        .aspectRatio(0.80f)
                                 )
                             } else {
                                 val occasions = remember(date, settings.hijriOffsetDays, settings.showHolidays) {
@@ -229,7 +229,7 @@ private fun DayCell(
 
     Box(
         modifier = modifier
-            .aspectRatio(0.92f)
+            .aspectRatio(0.80f)
             .clip(RoundedCornerShape(14.dp))
             .background(bgColor)
             .then(borderModifier)
@@ -245,31 +245,31 @@ private fun DayCell(
         ) {
             Text(
                 text = NumeralUtils.formatInt(date.day, settings.usePersianNumerals),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = if (isToday || isSelected || isRed) FontWeight.Bold else FontWeight.Medium,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
                 color = textColor,
-                lineHeight = 18.sp
+                lineHeight = 25.sp
             )
 
             if (settings.showGregorianInCells || settings.showIslamicInCells) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (settings.showGregorianInCells) {
                         Text(
                             text = NumeralUtils.formatInt(gregorian.day, false),
-                            fontSize = 9.5.sp,
-                            lineHeight = 11.sp,
+                            style = MaterialTheme.typography.labelSmall,
+                            lineHeight = 14.sp,
                             color = subTextColor
                         )
                     }
                     if (settings.showIslamicInCells) {
                         Text(
                             text = NumeralUtils.formatInt(islamic.day, settings.usePersianNumerals),
-                            fontSize = 9.5.sp,
-                            lineHeight = 11.sp,
-                            color = if (isSelected) Color.White.copy(alpha = 0.85f) else extendedColors.occasionGold
+                            style = MaterialTheme.typography.labelSmall,
+                            lineHeight = 14.sp,
+                            color = if (isSelected) Color.White.copy(alpha = 0.9f) else extendedColors.occasionGold
                         )
                     }
                 }
@@ -277,23 +277,23 @@ private fun DayCell(
 
             // Indicator dots
             if (hasOccasion || hasEvent) {
-                Spacer(modifier = Modifier.height(2.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                Spacer(modifier = Modifier.height(3.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (hasOccasion) {
                         ColorDot(
                             color = if (isSelected) Color.White else extendedColors.occasionGold,
-                            sizeDp = 4
+                            sizeDp = 5
                         )
                     }
                     if (hasEvent) {
                         ColorDot(
                             color = if (isSelected) Color.White else MaterialTheme.colorScheme.primary,
-                            sizeDp = 4
+                            sizeDp = 5
                         )
                     }
                 }
             } else {
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(8.dp))
             }
         }
     }

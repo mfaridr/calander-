@@ -99,13 +99,14 @@ fun CalendarWeekView(
                     ) {
                         Text(
                             text = PersianCalendarNames.persianWeekdaysShort[date.persianDayOfWeek()],
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (isSelected) Color.White.copy(alpha = 0.85f) else if (isRed) extendedColors.holidayRed else MaterialTheme.colorScheme.onSurfaceVariant
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isSelected) Color.White.copy(alpha = 0.9f) else if (isRed) extendedColors.holidayRed else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = NumeralUtils.formatInt(date.day, settings.usePersianNumerals),
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = if (isSelected) Color.White else if (isRed) extendedColors.holidayRed else MaterialTheme.colorScheme.onSurface
                         )
@@ -151,24 +152,24 @@ fun CalendarWeekView(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(
-                        modifier = Modifier.width(64.dp),
+                        modifier = Modifier.width(78.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
                             text = date.weekdayName(),
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.titleSmall,
                             color = if (isRed) extendedColors.holidayRed else MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
                             text = NumeralUtils.formatInt(date.day, settings.usePersianNumerals),
-                            style = MaterialTheme.typography.headlineSmall,
+                            style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
                             color = if (isRed) extendedColors.holidayRed else MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = date.monthName(),
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -177,7 +178,7 @@ fun CalendarWeekView(
 
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         if (occasions.isEmpty() && events.isEmpty()) {
                             Text(
@@ -185,7 +186,7 @@ fun CalendarWeekView(
                                     date.toGregorian(),
                                     settings.usePersianNumerals
                                 ),
-                                style = MaterialTheme.typography.bodySmall,
+                                style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         } else {
@@ -196,11 +197,11 @@ fun CalendarWeekView(
                                 ) {
                                     ColorDot(
                                         color = if (occ.isHoliday) extendedColors.holidayRed else extendedColors.occasionGold,
-                                        sizeDp = 7
+                                        sizeDp = 8
                                     )
                                     Text(
                                         text = occ.title,
-                                        style = MaterialTheme.typography.bodySmall,
+                                        style = MaterialTheme.typography.bodyMedium,
                                         color = if (occ.isHoliday) extendedColors.holidayRed else MaterialTheme.colorScheme.onSurface,
                                         fontWeight = if (occ.isHoliday) FontWeight.Bold else FontWeight.Normal
                                     )
@@ -211,10 +212,10 @@ fun CalendarWeekView(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
-                                    ColorDot(color = MaterialTheme.colorScheme.primary, sizeDp = 7)
+                                    ColorDot(color = MaterialTheme.colorScheme.primary, sizeDp = 8)
                                     Text(
                                         text = ev.title,
-                                        style = MaterialTheme.typography.bodySmall,
+                                        style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         fontWeight = FontWeight.Medium
                                     )
@@ -342,13 +343,13 @@ private fun MiniMonthCard(
             ) {
                 Text(
                     text = PersianCalendarNames.jalaliMonths[month - 1],
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = if (isCurrentMonth) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = "${NumeralUtils.formatInt(monthLength, settings.usePersianNumerals)} روز",
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -360,7 +361,7 @@ private fun MiniMonthCard(
                 ) {
                     week.forEach { day ->
                         if (day == null) {
-                            Spacer(modifier = Modifier.weight(1f).height(18.dp))
+                            Spacer(modifier = Modifier.weight(1f).height(24.dp))
                         } else {
                             val date = JalaliDate(year, month, day)
                             val isToday = date == today
@@ -372,8 +373,8 @@ private fun MiniMonthCard(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(18.dp)
-                                    .clip(RoundedCornerShape(5.dp))
+                                    .height(24.dp)
+                                    .clip(RoundedCornerShape(6.dp))
                                     .background(
                                         when {
                                             isToday -> MaterialTheme.colorScheme.primary
@@ -385,8 +386,8 @@ private fun MiniMonthCard(
                             ) {
                                 Text(
                                     text = NumeralUtils.formatInt(day, settings.usePersianNumerals),
-                                    fontSize = 9.5.sp,
-                                    fontWeight = if (isToday || isRed) FontWeight.Bold else FontWeight.Normal,
+                                    fontSize = 12.sp,
+                                    fontWeight = if (isToday || isRed) FontWeight.Bold else FontWeight.Medium,
                                     color = when {
                                         isToday -> Color.White
                                         isRed -> extendedColors.holidayRed

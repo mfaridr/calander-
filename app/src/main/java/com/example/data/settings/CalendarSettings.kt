@@ -35,10 +35,10 @@ enum class AppColorTheme(val key: String, val labelFa: String) {
 }
 
 enum class AppFontScale(val key: String, val labelFa: String, val multiplier: Float) {
-    SMALL("small", "کوچک", 0.90f),
+    SMALL("small", "کوچک", 0.88f),
     NORMAL("normal", "متوسط (پیشنهادی)", 1.00f),
-    LARGE("large", "بزرگ", 1.12f),
-    EXTRA_LARGE("xl", "خیلی بزرگ", 1.24f);
+    LARGE("large", "بزرگ", 1.14f),
+    EXTRA_LARGE("xl", "خیلی بزرگ", 1.28f);
 
     companion object {
         fun fromKey(key: String): AppFontScale =

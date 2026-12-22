@@ -116,17 +116,17 @@ fun TodayHeroBanner(
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onPrimary,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.height(3.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "${NumeralUtils.formatGregorianMedium(gregorian, usePersianNumerals)}  •  ${
                         NumeralUtils.formatIslamicMedium(islamic, usePersianNumerals)
                     }",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.88f),
-                    maxLines = 1,
+                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.90f),
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
@@ -136,7 +136,7 @@ fun TodayHeroBanner(
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     text = NumeralUtils.formatClock(clock.hour, clock.minute, clock.second, usePersianNumerals),
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onPrimary,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.testTag("digital_clock_text")
@@ -153,7 +153,7 @@ fun TodayHeroBanner(
                             imageVector = Icons.Outlined.ContentCopy,
                             contentDescription = "کپی تاریخ امروز",
                             tint = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                     IconButton(
@@ -164,7 +164,7 @@ fun TodayHeroBanner(
                             imageVector = Icons.Outlined.Share,
                             contentDescription = "اشتراک‌گذاری تاریخ امروز",
                             tint = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 }

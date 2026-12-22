@@ -18,92 +18,92 @@ fun buildPersianTypography(scale: Float = 1.0f): Typography {
         displayLarge = TextStyle(
             fontFamily = VazirmatnFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = s(42f),
-            lineHeight = s(52f)
+            fontSize = s(46f),
+            lineHeight = s(56f)
         ),
         displayMedium = TextStyle(
             fontFamily = VazirmatnFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = s(32f),
-            lineHeight = s(42f)
+            fontSize = s(36f),
+            lineHeight = s(46f)
         ),
         displaySmall = TextStyle(
             fontFamily = VazirmatnFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = s(26f),
-            lineHeight = s(34f)
+            fontSize = s(30f),
+            lineHeight = s(38f)
         ),
         headlineLarge = TextStyle(
+            fontFamily = VazirmatnFontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = s(28f),
+            lineHeight = s(36f)
+        ),
+        headlineMedium = TextStyle(
             fontFamily = VazirmatnFontFamily,
             fontWeight = FontWeight.Bold,
             fontSize = s(24f),
             lineHeight = s(32f)
         ),
-        headlineMedium = TextStyle(
-            fontFamily = VazirmatnFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = s(20f),
-            lineHeight = s(28f)
-        ),
         headlineSmall = TextStyle(
             fontFamily = VazirmatnFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = s(18f),
-            lineHeight = s(26f)
+            fontSize = s(21f),
+            lineHeight = s(29f)
         ),
         titleLarge = TextStyle(
             fontFamily = VazirmatnFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = s(18f),
-            lineHeight = s(26f)
+            fontSize = s(21f),
+            lineHeight = s(29f)
         ),
         titleMedium = TextStyle(
             fontFamily = VazirmatnFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = s(15.5f),
-            lineHeight = s(22f)
+            fontSize = s(18f),
+            lineHeight = s(25f)
         ),
         titleSmall = TextStyle(
             fontFamily = VazirmatnFontFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = s(14f),
-            lineHeight = s(20f)
+            fontSize = s(16f),
+            lineHeight = s(22f)
         ),
         bodyLarge = TextStyle(
             fontFamily = VazirmatnFontFamily,
             fontWeight = FontWeight.Normal,
-            fontSize = s(15f),
-            lineHeight = s(24f)
+            fontSize = s(17f),
+            lineHeight = s(26f)
         ),
         bodyMedium = TextStyle(
             fontFamily = VazirmatnFontFamily,
             fontWeight = FontWeight.Normal,
-            fontSize = s(13.5f),
-            lineHeight = s(21f)
+            fontSize = s(15.5f),
+            lineHeight = s(23f)
         ),
         bodySmall = TextStyle(
             fontFamily = VazirmatnFontFamily,
             fontWeight = FontWeight.Normal,
-            fontSize = s(12f),
-            lineHeight = s(18f)
+            fontSize = s(14f),
+            lineHeight = s(20f)
         ),
         labelLarge = TextStyle(
             fontFamily = VazirmatnFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = s(14f),
-            lineHeight = s(20f)
+            fontSize = s(15.5f),
+            lineHeight = s(21f)
         ),
         labelMedium = TextStyle(
             fontFamily = VazirmatnFontFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = s(12f),
-            lineHeight = s(16f)
+            fontSize = s(14f),
+            lineHeight = s(18f)
         ),
         labelSmall = TextStyle(
             fontFamily = VazirmatnFontFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = s(10.5f),
-            lineHeight = s(14f)
+            fontSize = s(12.5f),
+            lineHeight = s(16f)
         )
     )
 }
