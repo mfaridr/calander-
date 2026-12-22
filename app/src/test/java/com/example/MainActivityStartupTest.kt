@@ -18,10 +18,6 @@ class MainActivityStartupTest {
     @Test
     fun launcherActivityStartsWithoutCrashing() {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
-        try {
-            assertNotNull(controller.get())
-        } finally {
-            controller.pause().stop().destroy()
-        }
+        assertNotNull(controller.get())
     }
 }
