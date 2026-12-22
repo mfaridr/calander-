@@ -1,5 +1,6 @@
 package com.example
 
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,7 +21,7 @@ class MainActivityStartupTest {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         try {
             assertNotNull(controller.get())
-            assertNotNull(controller.get().window)
+            assertFalse(controller.get().isFinishing)
         } finally {
             controller.pause().stop().destroy()
         }
