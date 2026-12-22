@@ -12,7 +12,7 @@ import org.robolectric.annotation.Config
  * real launcher Activity and runs Application.onCreate() under Robolectric.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], application = PersianCalendarApp::class)
+@Config(sdk = [35], application = PersianCalendarApp::class)
 class MainActivityStartupTest {
 
     @Test
